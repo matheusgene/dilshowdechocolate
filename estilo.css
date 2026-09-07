@@ -73,8 +73,9 @@ h1,h2,h3{font-family:var(--serif); font-weight:700; letter-spacing:-.01em; margi
   overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--sombra);
   transition:transform .18s ease, box-shadow .18s ease}
 @media(hover:hover){.card:hover{transform:translateY(-3px); box-shadow:var(--sombra-alta)}}
-.card-foto{position:relative; aspect-ratio:1/1; background:var(--leite)}
-.card-foto img{width:100%; height:100%; object-fit:cover}
+.card-foto{position:relative; aspect-ratio:1/1; background:var(--leite); overflow:hidden}
+/* absoluto: senao a altura da FOTO manda na caixa e cada trufa fica de um tamanho */
+.card-foto img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 .card-corpo{padding:12px 13px 13px; display:flex; flex-direction:column; gap:5px; flex:1}
 .card h3{font-size:16.5px; line-height:1.25}
 .card p{margin:0; font-size:13px; color:var(--cacau-70); line-height:1.4;
