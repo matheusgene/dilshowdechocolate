@@ -1,5 +1,9 @@
 # Dilshowdechocolate
 
+- **Site do cliente:** https://matheusgene.github.io/dilshowdechocolate/
+- **Painel do dono:** https://matheusgene.github.io/dilshowdechocolate/admin.html
+- **Banco (Supabase):** projeto `dilshowdechocolate`, ref `atoxtdcyzmltdznyjzeu`
+
 Site da loja + painel do dono. Sem programa pra instalar: são arquivos soltos que
 o GitHub publica e um banco de dados no Supabase que guarda tudo.
 
