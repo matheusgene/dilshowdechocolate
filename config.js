@@ -9,8 +9,8 @@
    Para MUDAR o site é preciso entrar com e-mail e senha no admin.
    ============================================================ */
 window.CONFIG = {
-  url:   "PREENCHER_URL_DO_SUPABASE",
-  chave: "PREENCHER_CHAVE_PUBLISHABLE",
+  url:   "https://atoxtdcyzmltdznyjzeu.supabase.co",
+  chave: "sb_publishable_UqkC1SvqmPH4RNQTZBcf5A_DLkJCSNV",
 
   // Fuso do horário da loja (não precisa mexer)
   fuso: "America/Sao_Paulo",
