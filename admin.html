@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel · Dilshowdechocolate</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FDF8F3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .painel{width:min(760px,100% - 24px); margin-inline:auto; padding-bottom:60px}
+  .abas{display:flex; gap:6px; margin:16px 0 18px; background:var(--leite); padding:5px;
+    border-radius:999px}
+  .abas button{flex:1; border:0; background:transparent; padding:10px; border-radius:999px;
+    font-weight:600; font-size:14.5px; color:var(--cacau-70)}
+  .abas button.ativa{background:#fff; color:var(--cacau); box-shadow:var(--sombra)}
+  .bloco{background:#fff; border:1px solid var(--borda); border-radius:var(--r-g);
+    padding:16px; box-shadow:var(--sombra); margin-bottom:14px}
+  .bloco h3{font-size:17px; margin-bottom:4px}
+  .bloco .dica{color:var(--cacau-40); font-size:13px; margin:0 0 14px}
+  label.campo{display:block; margin-bottom:13px}
+  label.campo span{display:block; font-size:13px; font-weight:600; color:var(--cacau-70);
+    margin-bottom:5px}
+  input[type=text],input[type=email],input[type=password],input[type=number],
+  input[type=time],textarea,select{
+    width:100%; padding:11px 13px; border:1.5px solid var(--borda); border-radius:12px;
+    background:var(--creme); font-size:16px; transition:border-color .15s ease}
+  input:focus,textarea:focus,select:focus{outline:0; border-color:var(--rosa)}
+  textarea{resize:vertical; min-height:76px; line-height:1.45}
+  .linha{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .linha > *{flex:1; min-width:0}
+  .linha .fixo{flex:none}
+
+  .prod{display:flex; gap:12px; align-items:center; padding:11px 0;
+    border-bottom:1px solid var(--borda)}
+  .prod:last-child{border-bottom:0}
+  .prod img{width:58px; height:58px; border-radius:13px; object-fit:cover;
+    background:var(--leite); flex:none}
+  .prod-txt{flex:1; min-width:0}
+  .prod-txt b{display:block; font-size:15px; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap}
+  .prod-txt small{color:var(--cacau-40); font-size:12.5px}
+  .prod.oculto{opacity:.5}
+  .mini{border:1.5px solid var(--borda); background:#fff; width:34px; height:34px;
+    border-radius:10px; font-size:15px; line-height:1; display:grid; place-items:center; flex:none}
+  .mini:hover{background:var(--leite)}
+  .mini[disabled]{opacity:.35; cursor:not-allowed}
+  .setas{display:flex; flex-direction:column; gap:3px; flex:none}
+  .setas button{width:30px; height:26px; font-size:12px}
+  .etiqueta{font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    padding:3px 8px; border-radius:999px; background:var(--vermelho-fundo);
+    color:var(--vermelho); flex:none}
+
+  .dia{display:flex; gap:9px; align-items:center; padding:8px 0;
+    border-bottom:1px solid var(--borda)}
+  .dia:last-child{border-bottom:0}
+  .dia b{width:74px; font-size:14px; font-weight:600; flex:none; text-transform:capitalize}
+  .dia input[type=time]{width:108px; flex:none; padding:8px 9px; font-size:15px}
+  .dia .fechadinho{color:var(--cacau-40); font-size:13.5px; flex:1}
+  .chave{position:relative; width:44px; height:26px; flex:none}
+  .chave input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .chave i{position:absolute; inset:0; background:var(--borda); border-radius:999px;
+    transition:background .18s ease; pointer-events:none}
+  .chave i::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px;
+    background:#fff; border-radius:50%; transition:transform .18s ease;
+    box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .chave input:checked + i{background:var(--verde)}
+  .chave input:checked + i::after{transform:translateX(18px)}
+
+  .escolha{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .escolha label{position:relative; text-align:center; padding:12px 6px; border-radius:14px;
+    border:1.5px solid var(--borda); font-size:13.5px; font-weight:600; cursor:pointer;
+    background:var(--creme)}
+  .escolha input{position:absolute; opacity:0}
+  .escolha label:has(input:checked){border-color:var(--cacau); background:var(--cacau); color:#fff}
+
+  .foto-escolher{display:flex; gap:13px; align-items:center}
+  .foto-escolher img{width:88px; height:88px; border-radius:16px; object-fit:cover;
+    background:var(--leite); flex:none; border:1px solid var(--borda)}
+  input[type=file]{display:none}
+
+  .ficha{position:fixed; inset:0; z-index:80; display:none; overflow:auto;
+    background:rgba(43,27,21,.5); padding:16px}
+  .ficha.aberta{display:block}
+  .ficha-caixa{width:min(560px,100%); margin:24px auto; background:var(--creme);
+    border-radius:var(--r-g); padding:18px; box-shadow:var(--sombra-alta)}
+  .ficha-topo{display:flex; align-items:center; margin-bottom:14px}
+  .ficha-topo h2{font-size:20px; margin-right:auto}
+
+  .entrar{width:min(400px,100% - 24px); margin:12vh auto 0}
+  .erro{color:var(--vermelho); font-size:13.5px; font-weight:600; margin:8px 0 0; min-height:19px}
+  .oi{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:16px 0 0}
+  .oi small{color:var(--cacau-40); margin-right:auto; font-size:13px}
+  .carregando{opacity:.55; pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- ============ TELA DE ENTRAR ============ -->
+<section class="entrar" id="tela-entrar" hidden>
+  <div class="bloco">
+    <h3>Painel do dono</h3>
+    <p class="dica">Só você entra aqui. O que mudar aparece no site na hora.</p>
+    <form id="form-entrar">
+      <label class="campo"><span>Seu e-mail</span>
+        <input type="email" id="email" autocomplete="username" required></label>
+      <label class="campo"><span>Sua senha</span>
+        <input type="password" id="senha" autocomplete="current-password" required></label>
+      <button class="botao largo" type="submit" id="btn-entrar">Entrar</button>
+      <p class="erro" id="erro-entrar"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ PAINEL ============ -->
+<div id="tela-painel" hidden>
+  <header class="topo">
+    <div class="envolve topo-linha">
+      <div class="marca">Painel<small>Dilshowdechocolate</small></div>
+      <a class="botao fantasma" href="index.html" target="_blank" style="padding:9px 15px;font-size:13.5px">Ver o site</a>
+      <button class="mini" id="sair" title="Sair">⏻</button>
+    </div>
+  </header>
+
+  <div class="painel">
+    <div class="abas">
+      <button class="ativa" data-aba="produtos">Produtos</button>
+      <button data-aba="loja">Loja e horário</button>
+    </div>
+
+    <!-- ---- PRODUTOS ---- -->
+    <section id="aba-produtos">
+      <button class="botao largo" id="novo" style="margin-bottom:14px">+ Nova trufa</button>
+      <div class="bloco">
+        <h3>Cardápio</h3>
+        <p class="dica">As setas mudam a ordem no site. O olho esconde sem apagar.</p>
+        <div id="lista-produtos"></div>
+      </div>
+    </section>
+
+    <!-- ---- LOJA ---- -->
+    <section id="aba-loja" hidden>
+      <div class="bloco">
+        <h3>A loja está…</h3>
+        <p class="dica">No automático ela abre e fecha sozinha pelo horário abaixo.</p>
+        <div class="escolha">
+          <label><input type="radio" name="modo" value="auto">Automático</label>
+          <label><input type="radio" name="modo" value="aberta">Aberta agora</label>
+          <label><input type="radio" name="modo" value="fechada">Fechada agora</label>
+        </div>
+        <p class="dica" id="estado-agora" style="margin:12px 0 0"></p>
+      </div>
+
+      <div class="bloco">
+        <h3>Horário da semana</h3>
+        <p class="dica">Vale quando estiver no automático.</p>
+        <div id="dias"></div>
+      </div>
+
+      <div class="bloco">
+        <h3>Dados da loja</h3>
+        <p class="dica">Aparecem no topo do site e no botão do WhatsApp.</p>
+        <label class="campo"><span>Nome da loja</span>
+          <input type="text" id="loja-nome" maxlength="60"></label>
+        <label class="campo"><span>Frase da capa</span>
+          <input type="text" id="loja-frase" maxlength="120"></label>
+        <label class="campo"><span>WhatsApp que recebe os pedidos (com DDD)</span>
+          <input type="text" id="loja-zap" inputmode="tel" placeholder="71 99999-9999"></label>
+        <label class="campo"><span>Recado no topo do site (deixe vazio para não mostrar)</span>
+          <textarea id="loja-aviso" maxlength="200" placeholder="Ex: Hoje só entrego até as 17h"></textarea></label>
+        <button class="botao largo" id="salvar-loja">Salvar</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ FICHA DO PRODUTO ============ -->
+<div class="ficha" id="ficha">
+  <div class="ficha-caixa">
+    <div class="ficha-topo">
+      <h2 id="ficha-titulo">Nova trufa</h2>
+      <button class="x" id="ficha-fechar" aria-label="Fechar">✕</button>
+    </div>
+
+    <label class="campo"><span>Foto</span>
+      <div class="foto-escolher">
+        <img id="ficha-foto" alt="">
+        <div style="flex:1">
+          <button class="botao fantasma" type="button" id="ficha-trocar-foto">Escolher foto</button>
+          <p class="dica" style="margin:8px 0 0" id="ficha-foto-txt">Do celular ou do computador.</p>
+        </div>
+      </div>
+      <input type="file" id="ficha-arquivo" accept="image/*">
+    </label>
+
+    <label class="campo"><span>Nome</span>
+      <input type="text" id="ficha-nome" maxlength="60" placeholder="Trufa de Maracujá"></label>
+    <label class="campo"><span>Descrição</span>
+      <textarea id="ficha-descricao" maxlength="200"
+        placeholder="Chocolate branco com recheio de maracujá."></textarea></label>
+    <label class="campo"><span>Preço (R$)</span>
+      <input type="number" id="ficha-preco" min="0" step="0.50" inputmode="decimal"></label>
+
+    <div class="linha" style="margin-top:4px">
+      <button class="botao" id="ficha-salvar" style="flex:1">Salvar</button>
+      <button class="botao fantasma fixo" id="ficha-apagar">Apagar</button>
+    </div>
+    <p class="erro" id="ficha-erro"></p>
+  </div>
+</div>
+
+<div class="recado" id="recado"></div>
+
+<script src="config.js"></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

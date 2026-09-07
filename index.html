@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dilshowdechocolate — trufas artesanais</title>
+<meta name="description" content="Trufas artesanais feitas à mão. Escolha os sabores e peça pelo WhatsApp.">
+<meta name="theme-color" content="#FDF8F3">
+<meta property="og:title" content="Dilshowdechocolate">
+<meta property="og:description" content="Trufas artesanais feitas à mão.">
+<meta property="og:image" content="fotos/sortida.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍫</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="envolve topo-linha">
+    <div class="marca" id="marca">Dilshowdechocolate<small id="frase">trufas artesanais</small></div>
+    <span class="pill fechada" id="status">carregando…</span>
+  </div>
+</header>
+
+<main class="envolve">
+
+  <section class="capa">
+    <img src="fotos/sortida.jpg" alt="Bandeja de trufas artesanais" fetchpriority="high">
+    <div class="capa-texto">
+      <h1 id="capa-nome">Dilshowdechocolate</h1>
+      <p id="capa-frase">Trufas artesanais feitas à mão, uma a uma.</p>
+    </div>
+  </section>
+
+  <div id="avisos"></div>
+
+  <div class="secao-titulo">
+    <h2>Nosso cardápio</h2>
+    <span id="contagem"></span>
+  </div>
+
+  <div class="grade" id="grade">
+    <div class="card esq esqueleto"></div>
+    <div class="card esq esqueleto"></div>
+    <div class="card esq esqueleto"></div>
+    <div class="card esq esqueleto"></div>
+  </div>
+
+  <footer class="rodape">
+    <b id="rodape-nome">Dilshowdechocolate</b>
+    <div class="horarios" id="horarios"></div>
+    <div id="rodape-zap"></div>
+    <div style="margin-top:10px">Feito com carinho · <a href="admin.html" style="color:inherit">área do dono</a></div>
+  </footer>
+
+</main>
+
+<div class="barra" id="barra">
+  <div class="barra-dentro">
+    <div class="resumo">
+      <b id="barra-total">R$ 0,00</b>
+      <small id="barra-itens">0 itens</small>
+    </div>
+    <button class="botao" id="ver-carrinho">Ver pedido</button>
+  </div>
+</div>
+
+<div class="veu" id="veu"></div>
+
+<aside class="gaveta" id="gaveta" aria-label="Seu pedido">
+  <div class="gaveta-topo">
+    <h2>Seu pedido</h2>
+    <button class="x" id="fechar-gaveta" aria-label="Fechar">✕</button>
+  </div>
+  <div class="gaveta-lista" id="gaveta-lista"></div>
+  <div class="gaveta-pe">
+    <div class="total">Total <b id="total">R$ 0,00</b></div>
+    <button class="botao zap largo" id="pedir">Fazer pedido no WhatsApp</button>
+    <button class="botao fantasma largo" id="limpar">Limpar pedido</button>
+  </div>
+</aside>
+
+<div class="recado" id="recado"></div>
+
+<script src="config.js"></script>
+<script type="module" src="loja.js"></script>
+</body>
+</html>
