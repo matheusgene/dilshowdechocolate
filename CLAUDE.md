@@ -80,9 +80,17 @@ Nunca digitar a senha dele nem criar conta por ele.
 - **Notificações (futuro):** o `sw.js` já trata `push` e `notificationclick` ({titulo, texto, link}).
   Falta: chaves VAPID, pedir permissão no app, guardar a inscrição (tabela no Supabase) e uma função
   que envia (Edge Function do Supabase). No iPhone só funciona com o app instalado (iOS 16.4+).
+- **Abertura (splash):** `abertura.mp4` (vídeo da logo gerado no Dola/Seedance 2.0, recortado sem a marca
+  "Dola AI", H.264 540x916, ~200 KB). `#splash` logo depois do `<body>`, com script próprio: 1x por visita
+  (sessionStorage `dilshow_abertura`), pula sozinha com economia de dados / reduzir movimento / vídeo que não
+  começa em 1,8 s / erro; máx. 7 s; botão "Pular". No computador, uma cópia borrada preenche as laterais.
+  Pra testar sem ela: `?sem-abertura`.
 - Sons: `tocar()` sintetiza na hora (WebAudio, eco leve, vibração curtinha no Android):
   `pop` (sacola), `tique` (abas/botões), `toc` (tirar), `swoosh` (troca na vitrine), `abre`/`fecha`
   (folhas), `pronto` (pedido). O silencioso do iPhone corta tudo — é normal.
+  Destravar: o motor (`criarAudio`) é montado no load; `liberarSom` roda em TODO pointerdown/pointerup/
+  touchend/click/keydown até o estado ser `running` (no celular só o dedo SUBINDO vale como gesto; o iPhone
+  desliga o som ao sair do site). Som pedido com o motor desligado toca assim que religar (até 0,9 s).
 
 ## Filminhos dos doces
 - Mapa `FILMES` no `index.html`, chaveado pelo **nome do doce sem acento** (o id vem do banco).

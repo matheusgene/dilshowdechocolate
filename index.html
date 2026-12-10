@@ -376,9 +376,59 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   .gota{display:none}
 }
+
+/* ---------- abertura (vídeo da logo feito no Dola/Seedance): 1x por visita, some sozinha ---------- */
+.splash{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#261912 radial-gradient(ellipse 70% 55% at 50% 42%,#3a271d 0%,#261912 70%);transition:opacity .65s ease,visibility .65s}
+.splash video.principal{display:block;position:relative;width:min(100vw,calc(100dvh * 540 / 916));aspect-ratio:540/916;height:auto;max-height:100dvh;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to right,transparent 0,#000 3%,#000 97%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to right,transparent 0,#000 3%,#000 97%,transparent 100%);mask-composite:intersect}
+.splash-pular{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 20px;border-radius:99px;border:1px solid rgba(240,220,200,.25);background:rgba(0,0,0,.18);color:rgba(240,225,205,.8);font:500 .82rem var(--sans);letter-spacing:.06em;opacity:0;animation:pularAparece .5s 1s forwards}
+@keyframes pularAparece{to{opacity:1}}
+.splash.saindo{opacity:0;visibility:hidden}
+.splash.saindo video.principal{transform:scale(1.04);transition:transform .65s ease}
+.splash .splash-fundo{display:none;position:absolute;inset:-8%;width:116%;height:116%;max-height:none;aspect-ratio:auto;object-fit:cover;filter:blur(46px) brightness(.58) saturate(1.05);-webkit-mask-image:none;mask-image:none}
+html.com-abertura,html.com-abertura body{overflow:hidden}
+@media (min-aspect-ratio:3/4){
+  .splash{background:#2a1c15 radial-gradient(ellipse 45% 60% at 50% 45%,#33221a 0%,#2a1c15 75%)}
+  .splash .splash-fundo{display:block}
+  .splash video.principal{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)}
+}
 </style>
 </head>
 <body>
+<div class="splash" id="splash">
+  <video class="splash-fundo" src="abertura.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video class="principal" src="abertura.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+  <button class="splash-pular" type="button">Pular</button>
+</div>
+<script>
+/* Abertura: toca o vídeo da logo 1x por visita (no app instalado, toda vez que abre).
+   Pula sozinha se: já viu nessa visita, economia de dados, "reduzir movimento", vídeo não começou em 1,8 s
+   (internet lenta / iPhone em modo pouca energia) ou deu erro. Nunca segura o cliente mais que 7 s. */
+(function(){
+  var s = document.getElementById('splash'); if (!s) return;
+  var v = s.querySelector('video.principal'), fundo = s.querySelector('.splash-fundo'), fim = false, ja = false;
+  try { ja = sessionStorage.getItem('dilshow_abertura'); } catch(e){}
+  var poupa = navigator.connection && navigator.connection.saveData;
+  if (ja || poupa || matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]sem-abertura/.test(location.search)){ s.remove(); return; }
+  try { sessionStorage.setItem('dilshow_abertura', '1'); } catch(e){}
+  document.documentElement.classList.add('com-abertura');
+  function sair(){
+    if (fim) return; fim = true;
+    s.classList.add('saindo');
+    document.documentElement.classList.remove('com-abertura');
+    setTimeout(function(){ s.remove(); }, 700);
+  }
+  v.addEventListener('ended', function(){ setTimeout(sair, 300); });
+  v.addEventListener('error', sair);
+  s.querySelector('.splash-pular').addEventListener('click', sair);
+  setTimeout(function(){ if (!fim && v.currentTime < 0.05) sair(); }, 1800);
+  setTimeout(sair, 7000);
+  var p = v.play(); if (p && p.catch) p.catch(sair);
+  if (getComputedStyle(fundo).display !== 'none'){ var q = fundo.play(); if (q && q.catch) q.catch(function(){}); } else fundo.removeAttribute('src');
+})();
+</script>
 
 <section class="vitrine" id="vitrine" aria-roledescription="vitrine" aria-label="Nossos doces">
   <div class="v-onda" aria-hidden="true"></div>
@@ -638,17 +688,31 @@ const BAIRROS = {
 /* ============================================================================
    3. SOM
    ============================================================================ */
-let ctxAudio = null, somLiberado = false;
-function liberarSom(){
-  if (somLiberado) return;
+/* O "motor" de som é montado assim que a página abre (os sons já ficam prontos: nada pra baixar).
+   O navegador só deixa tocar depois de um toque da pessoa — e no celular só vale quando o dedo SOBE
+   (pointerup/touchend/click), não quando encosta. Então: destrava em qualquer toque, toca um "silêncio"
+   dentro do toque (é o que destrava de vez no iPhone) e continua tentando até o som estar ligado.
+   Se o iPhone desligar o som (saiu do site, bloqueou a tela), o próximo toque liga de novo.
+   Som pedido enquanto destrava não se perde: toca assim que ligar. */
+let ctxAudio = null;
+function criarAudio(){
+  if (ctxAudio) return ctxAudio;
   try {
-    ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctxAudio.state === 'suspended') ctxAudio.resume();
-    somLiberado = true;
-  } catch(e){ CONFIG.som = false; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctxAudio = new AC({ latencyHint: 'interactive' }); } catch(e){ ctxAudio = new AC(); }
+    prepararMix();
+  } catch(e){ ctxAudio = null; }
+  return ctxAudio;
 }
-document.addEventListener('pointerdown', liberarSom, { once:true });
-document.addEventListener('keydown', liberarSom, { once:true });
+function liberarSom(){
+  const c = criarAudio(); if (!c || c.state === 'running') return;
+  try { const b = c.createBuffer(1, 1, 22050), z = c.createBufferSource(); z.buffer = b; z.connect(c.destination); z.start(0); } catch(e){}
+  try { const r = c.resume(); if (r && r.catch) r.catch(() => {}); } catch(e){}
+}
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => document.addEventListener(ev, liberarSom, { capture:true, passive:true }));
+// prepara o motor logo que a página termina de abrir, sem atrasar nada
+addEventListener('load', () => { if (window.requestIdleCallback) requestIdleCallback(() => criarAudio(), { timeout: 1200 }); else setTimeout(criarAudio, 300); });
 
 /* Sons sintetizados na hora (nada pra baixar), estilo ASMR: macios, curtinhos, com um eco leve.
    pop    = colocar doce na sacola (gota d'água + brilhinho)     tique = abas, botões, gavetas
@@ -693,9 +757,16 @@ function somSopro(t, dur, filtro, f0, f1, q, vol, eco, pan0, pan1){
 }
 function tremer(ms){ try { if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) navigator.vibrate(ms); } catch(e){} }
 function tocar(tipo){
-  if (!CONFIG.som || !ctxAudio) return;
-  if (ctxAudio.state === 'suspended') ctxAudio.resume();
-  if (!prepararMix()) return;
+  if (!CONFIG.som) return;
+  const c = criarAudio(); if (!c || !prepararMix()) return;
+  if (c.state !== 'running'){            // ainda destravando: toca assim que ligar (se ainda fizer sentido)
+    const pedido = performance.now();
+    try { c.resume().then(() => { if (performance.now() - pedido < 900) tocarAgora(tipo); }).catch(() => {}); } catch(e){}
+    return;
+  }
+  tocarAgora(tipo);
+}
+function tocarAgora(tipo){
   const t = ctxAudio.currentTime + 0.005;
   if (tipo === 'pop'){                       // gota d'água: sobe rápido, macia, com um brilhinho no eco
     somTom(t, 340, 1150, 0.13, 0.34, 'sine', 0.25, 0.045);
