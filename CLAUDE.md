@@ -85,6 +85,10 @@ Nunca digitar a senha dele nem criar conta por ele.
   (sessionStorage `dilshow_abertura`), pula sozinha com economia de dados / reduzir movimento / vídeo que não
   começa em 1,8 s / erro; máx. 7 s; botão "Pular". No computador, uma cópia borrada preenche as laterais.
   Pra testar sem ela: `?sem-abertura`.
+  O vídeo do Seedance começa com 2 quadros da logo inteira (a imagem de referência): foram cortados.
+  Tem SOM (trilha do próprio Seedance): tenta tocar com som; se o navegador bloquear (antes do 1º toque),
+  toca mudo e mostra "🔊 Toque para ouvir" (um toque em qualquer lugar liga). "Pular" abaixa o som suave.
+  Trocou o arquivo? Suba o `?v=` no `src` (são 2 vídeos: o principal e o fundo borrado).
 - Sons: `tocar()` sintetiza na hora (WebAudio, eco leve, vibração curtinha no Android):
   `pop` (sacola), `tique` (abas/botões), `toc` (tirar), `swoosh` (troca na vitrine), `abre`/`fecha`
   (folhas), `pronto` (pedido). O silencioso do iPhone corta tudo — é normal.
