@@ -38,12 +38,13 @@ Depois do push, conferir abrindo https://dilshowdechocolates.netlify.app (Ctrl+F
 - **Frete é ESTIMATIVA** (R$7,90 + R$1,90/km, mínimo R$9,90). `CONFIG.apiFrete = null`:
   Uber Direct de verdade precisaria de backend. A tela avisa o cliente.
 
-## Banco (Supabase) — ⚠️ estava PAUSADO
+## Banco (Supabase)
 - Projeto ref `atoxtdcyzmltdznyjzeu`, tabelas `produtos` e `loja`, bucket `fotos`.
-- Desde out/2026 o endereço dá "DNS não existe": o plano grátis pausou por falta de uso.
+- Ficou pausado de out/2026 até 10/12/2026 (plano grátis pausa por falta de uso; foi religado
+  com "Resume project"). Se voltar a dar "DNS não existe", é pausa de novo.
   O site continua funcionando com o **plano B** (o `const PRODUTOS` dentro do `index.html`:
   aparece na hora e vale se o banco não responder — o site nunca abre vazio).
-  O **/admin não funciona** até ele clicar em **Restore** no dashboard do Supabase.
+  Pausado, o **/admin não funciona** até clicar em **Resume project** no dashboard do Supabase.
 - Tempo real: websocket do supabase-js + uma conferida a cada 20 s e ao voltar pra aba.
   `baixarDoBanco` compara uma assinatura JSON e só redesenha se algo mudou.
 
@@ -56,6 +57,16 @@ Depois do push, conferir abrindo https://dilshowdechocolates.netlify.app (Ctrl+F
 ⚠️ **O 204 engana:** quando a RLS bloqueia UPDATE/DELETE, o Supabase responde 204 como se
 tivesse dado certo, mas não mexe em nada. Sempre conferir relendo os dados depois.
 Nunca digitar a senha dele nem criar conta por ele.
+
+## Vitrine 3D (primeira tela)
+- `vitrine.css` + `vitrine.js` + pasta `vitrine/` (recortes sem fundo, 640x640 webp).
+  Um doce por tela, cor própria, palavra gigante atrás, ingredientes em 3 profundidades
+  (parallax com mouse / celular inclinado / balanço sozinho), troca a cada 6 s, desliza com o dedo.
+- Mapa `VITRINE` no `vitrine.js`, chaveado pelo nome sem acento (igual ao `FILMES`).
+  Doce novo = recorte em `vitrine/<img>.webp` + uma linha no mapa. Doce fora do banco some sozinho.
+- O botão usa `data-add` (o mesmo do cardápio) → cai na mesma sacola.
+- Recortes feitos com `rembg` (modelo isnet; o damasco precisou do `birefnet-general`).
+  `noz.webp` e `damasco.webp` são ingredientes tirados das próprias fotos.
 
 ## Filminhos dos doces
 - Mapa `FILMES` no `index.html`, chaveado pelo **nome do doce sem acento** (o id vem do banco).

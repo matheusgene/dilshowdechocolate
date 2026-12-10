@@ -1,0 +1,152 @@
+/* ============================================================================
+   VITRINE 3D — a primeira tela do site (estilo "um sabor por tela").
+   Cada doce tem a sua cor, uma palavra gigante atrás, o doce recortado no meio
+   e ingredientes voando em 3 profundidades. O mouse / o dedo / o celular
+   inclinado mexem as camadas em velocidades diferentes = sensação de 3D.
+   ============================================================================ */
+.vitrine{
+  --v-fundo:#2a140b; --v-luz:#6b3a22; --v-palavra:rgba(255,214,170,.10);
+  --v-tinta:#F3E4CE; --v-suave:rgba(243,228,206,.72); --v-destaque:#E8C89B; --v-no-destaque:#241309;
+  --cx:50%; --cy:41%;
+  position:relative; overflow:hidden; isolation:isolate;
+  height:calc(100svh - var(--barra-altura) - env(safe-area-inset-bottom));
+  min-height:600px; max-height:980px;
+  background:radial-gradient(120% 75% at var(--cx) var(--cy), var(--v-luz) 0%, var(--v-fundo) 62%);
+  color:var(--v-tinta);
+  transition:background .9s ease, color .6s ease;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none;
+}
+/* a transição de cor do fundo: um véu da cor nova abre em círculo a partir do doce */
+.v-onda{position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(120% 75% at var(--cx) var(--cy), var(--o-luz) 0%, var(--o-fundo) 62%);
+  clip-path:circle(0% at var(--cx) var(--cy))}
+.v-onda.abre{animation:v-onda .85s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes v-onda{to{clip-path:circle(150% at var(--cx) var(--cy))}}
+
+/* ---------- topo ---------- */
+.v-topo{position:absolute; z-index:6; top:0; left:0; right:0; display:flex; align-items:center; gap:10px;
+  padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+.v-marca{font-family:var(--serif); font-size:1.08rem; letter-spacing:.01em; margin-right:auto; line-height:1.1}
+.v-marca small{display:block; font-family:var(--sans); font-size:.6rem; letter-spacing:.3em; opacity:.7; margin-top:3px}
+.v-status{display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:999px;
+  font-size:.74rem; line-height:1.2; background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); max-width:55%}
+.vitrine.clara .v-status{background:rgba(255,255,255,.45); border-color:rgba(59,36,24,.15)}
+.v-status i{flex:none; width:7px; height:7px; border-radius:50%; background:var(--fechado)}
+.v-status.aberto i{background:var(--aberto); box-shadow:0 0 0 3px rgba(127,184,106,.25)}
+.v-status .horario{opacity:.75}
+
+/* ---------- palavra gigante ---------- */
+.v-palavras{position:absolute; inset:0; z-index:1; pointer-events:none}
+.v-palavra{position:absolute; left:50%; top:var(--cy); white-space:nowrap;
+  font-family:'Anton',Impact,'Arial Narrow',sans-serif; font-size:clamp(110px,31vw,340px); line-height:.8;
+  letter-spacing:.01em; color:var(--v-palavra);
+  transform:translate3d(calc(-50% + var(--px,0px)), calc(-58% + var(--py,0px)), 0)}
+
+/* ---------- palco: o doce e as partículas ---------- */
+.v-palco{position:absolute; inset:0; z-index:2; perspective:1100px; pointer-events:none}
+.v-doce-caixa{position:absolute; left:var(--cx); top:var(--cy);
+  width:min(64vw,40svh,470px); aspect-ratio:1;
+  transform:translate(-50%,-50%) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(var(--dx,0px),var(--dy,0px),0);
+  transform-style:preserve-3d}
+.v-sombra{position:absolute; left:14%; right:14%; bottom:-2%; height:12%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(0,0,0,.45), transparent); filter:blur(6px);
+  animation:v-sombra 4.2s ease-in-out infinite}
+.v-doce{position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  filter:drop-shadow(0 24px 30px rgba(0,0,0,.38)) drop-shadow(0 4px 8px rgba(0,0,0,.18));
+  animation:v-flutua 4.2s ease-in-out infinite; will-change:transform}
+@keyframes v-flutua{0%,100%{translate:0 0} 50%{translate:0 -3.2%}}
+@keyframes v-sombra{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(.88); opacity:.75}}
+
+.v-p{position:absolute; left:var(--cx); top:var(--cy); width:0; height:0; will-change:transform}
+.v-pb{position:absolute}
+.v-pi{display:block; animation:v-boia var(--dur,6s) ease-in-out var(--atraso,0s) infinite alternate}
+@keyframes v-boia{from{transform:translateY(-6px) rotate(var(--r0,0deg))} to{transform:translateY(6px) rotate(var(--r1,20deg))}}
+.v-pi img{width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+
+/* tipos de ingrediente desenhados no próprio site */
+.ing-coco{background:linear-gradient(160deg,#fffdf8,#efe4d2); border-radius:40% 60% 55% 45%/50% 40% 60% 50%;
+  box-shadow:inset -2px -3px 4px rgba(150,120,90,.25), 0 6px 10px rgba(0,0,0,.18)}
+.ing-granulado{background:linear-gradient(90deg,#2a150b,#5a3320 45%,#2a150b); border-radius:99px;
+  box-shadow:0 3px 5px rgba(0,0,0,.25)}
+.ing-ouro{background:linear-gradient(135deg,#fff1b8,#d9a441 40%,#8a5a12 70%,#f6d77d);
+  clip-path:polygon(8% 30%,45% 0,100% 22%,86% 74%,40% 100%,0 70%); filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.ing-gota{background:radial-gradient(circle at 32% 28%,#a0684a,#4a2516 45%,#1c0c05); border-radius:50%;
+  box-shadow:0 8px 12px rgba(0,0,0,.3)}
+.ing-branco{background:radial-gradient(circle at 32% 28%,#fffefa,#f1e3c8 55%,#d6bf98); border-radius:50%;
+  box-shadow:0 8px 12px rgba(0,0,0,.2)}
+.ing-raspa{background:linear-gradient(100deg,#2a130a,#7b4a30 35%,#3a1d10 60%,#8d5a3c 85%,#2a130a);
+  border-radius:50% 50% 45% 55%/90% 90% 20% 20%; box-shadow:0 6px 8px rgba(0,0,0,.25)}
+.ing-acucar{background:linear-gradient(135deg,#fff,#e9e9f2); border-radius:2px; box-shadow:0 0 6px rgba(255,255,255,.6)}
+
+/* ---------- texto e compra ---------- */
+.v-info{position:absolute; z-index:5; left:0; right:0; bottom:88px; padding:0 20px; text-align:center}
+.v-num{font-size:.7rem; letter-spacing:.32em; text-transform:uppercase; color:var(--v-suave)}
+.v-nome{font-family:var(--serif); font-size:clamp(1.65rem,7.4vw,3.1rem); line-height:1.05; margin:6px 0 0;
+  text-shadow:0 2px 18px rgba(0,0,0,.18)}
+.v-desc{margin:8px auto 0; max-width:38ch; font-size:.9rem; line-height:1.45; color:var(--v-suave)}
+.v-compra{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px}
+.v-preco{font-family:var(--serif); font-size:1.7rem; line-height:1}
+.v-preco small{font-family:var(--sans); font-size:.72rem; opacity:.7; margin-left:3px}
+.v-add{position:relative; display:inline-flex; align-items:center; gap:8px; padding:13px 20px; border-radius:999px;
+  background:var(--v-destaque); color:var(--v-no-destaque); font-weight:700; font-size:.95rem;
+  box-shadow:0 10px 24px -8px rgba(0,0,0,.45); transition:transform .15s ease}
+.v-add:active{transform:scale(.95)}
+.v-add .n{display:none; min-width:22px; height:22px; padding:0 6px; border-radius:99px; place-items:center;
+  background:var(--v-no-destaque); color:var(--v-destaque); font-size:.75rem}
+.v-add.tem .n{display:inline-grid}
+.v-entra{animation:v-entra .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes v-entra{from{opacity:0; transform:translateY(18px)}}
+
+/* ---------- miniaturas + setas ---------- */
+.v-minis{position:absolute; z-index:5; left:0; right:0; bottom:20px; display:flex; justify-content:center; gap:6px; padding:0 12px}
+.v-mini{width:46px; height:46px; border-radius:50%; padding:4px; background:rgba(255,255,255,.12);
+  border:1.5px solid transparent; transition:transform .25s ease, background .25s ease, border-color .25s ease}
+.vitrine.clara .v-mini{background:rgba(59,36,24,.08)}
+.v-mini img{width:100%; height:100%; object-fit:contain}
+.v-mini[aria-current="true"]{border-color:var(--v-tinta); transform:translateY(-4px) scale(1.08); background:rgba(255,255,255,.22)}
+.v-seta{position:absolute; z-index:5; top:var(--cy); width:48px; height:48px; margin-top:-24px; border-radius:50%;
+  display:none; place-items:center; font-size:1.3rem; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:background .2s ease}
+.v-seta:hover{background:rgba(255,255,255,.25)}
+.v-seta.ant{left:22px} .v-seta.prox{right:22px}
+.v-desce{position:absolute; z-index:5; right:18px; bottom:96px; font-size:.7rem; letter-spacing:.2em;
+  writing-mode:vertical-rl; opacity:.6; display:none}
+
+/* celular baixinho: aperta o doce pra caber tudo */
+@media (max-height:700px){
+  .v-doce-caixa{width:min(56vw,34svh,470px)}
+  .v-desc{display:none}
+  .vitrine{--cy:39%}
+}
+@media (max-width:359px){ .v-mini{width:38px; height:38px} }
+
+/* computador: doce à direita, texto à esquerda, igual ao vídeo */
+@media (min-width:900px){
+  .vitrine{--cx:64%; --cy:50%; min-height:520px}
+  .v-doce-caixa{width:min(40vw,62svh,540px)}
+  .v-info{left:7%; right:auto; bottom:auto; top:50%; transform:translateY(-50%); width:min(40%,460px); text-align:left; padding:0}
+  .v-desc{margin-left:0; font-size:1rem}
+  .v-compra{justify-content:flex-start}
+  .v-minis{left:7%; right:auto; justify-content:flex-start; bottom:34px; padding:0}
+  .v-mini{width:54px; height:54px}
+  .v-seta{display:grid}
+  .v-seta.ant{left:auto; right:96px; top:auto; bottom:34px; margin:0}
+  .v-seta.prox{right:34px; top:auto; bottom:34px; margin:0}
+  .v-topo{padding:26px 7% 0}
+  .v-marca{font-size:1.3rem}
+  .v-palavra{left:var(--cx)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .v-doce,.v-sombra,.v-pi{animation:none}
+}
+
+/* celular estreito: botão numa linha só e a vitrine cabe em telas baixas */
+.v-add{white-space:nowrap}
+@media (max-width:899px){ .vitrine{min-height:500px} }
+@media (max-width:420px){
+  .v-add{padding:12px 16px; font-size:.88rem}
+  .v-preco{font-size:1.45rem}
+  .v-compra{gap:10px}
+}
