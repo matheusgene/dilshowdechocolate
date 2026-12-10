@@ -263,7 +263,7 @@ function ir(novo, direcao){
     montarIngredientes(v, true);
   }, reduzir ? 0 : 260);
   setTimeout(() => { trocando = false; }, reduzir ? 50 : 900);
-  if (direcao !== undefined) try { tocar('toc'); } catch(e){}
+  if (direcao !== undefined) try { tocar('swoosh'); } catch(e){}
 }
 
 /* ---------- comandos ---------- */
@@ -285,7 +285,7 @@ el.addEventListener('pointerup', e => {
 });
 el.addEventListener('pointercancel', () => { x0 = null; });
 document.addEventListener('keydown', e => {
-  if (!visivel || document.getElementById('folha')?.classList.contains('aberta')) return;
+  if (!visivel || document.querySelector('.folha.aberta')) return;
   if (e.key === 'ArrowRight'){ pausar(); ir(atual + 1, 1); }
   if (e.key === 'ArrowLeft'){ pausar(); ir(atual - 1, -1); }
 });
@@ -296,7 +296,7 @@ function ligarAutoplay(){
   if (reduzir) return;
   autoplay = setInterval(() => {
     if (!visivel || document.hidden || trocando || performance.now() < pausadoAte) return;
-    if (document.getElementById('folha')?.classList.contains('aberta')) return;
+    if (document.querySelector('.folha.aberta')) return;
     ir(atual + 1);
   }, 6000);
 }

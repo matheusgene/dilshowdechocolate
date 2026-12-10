@@ -68,6 +68,22 @@ Nunca digitar a senha dele nem criar conta por ele.
 - Recortes feitos com `rembg` (modelo isnet; o damasco precisou do `birefnet-general`).
   `noz.webp` e `damasco.webp` são ingredientes tirados das próprias fotos.
 
+## App (PWA) e sons
+- Barra de baixo estilo Instagram (pílula branca, só ícones, bolha cinza que desliza: `moverBolha()`).
+  5 botões: Cardápio, Benefícios, Entrega, **App**, Sacola. Aberto pelo ícone instalado, o botão App some
+  (classe `instalado` no `<html>`).
+- Botão App abre a folha `#folha-app` com o passo a passo iPhone/Android (desenhinho de cada tela, igual
+  à sala da mentoria). No Android com Chrome aparece "Instalar agora" (`beforeinstallprompt`).
+  Dentro do Instagram/TikTok avisa pra abrir no navegador.
+- `manifest.webmanifest` + `app/` (ícones feitos do emblema da logo) + `sw.js` (página sempre da internet,
+  fotos do cache; NÃO toca no Supabase).
+- **Notificações (futuro):** o `sw.js` já trata `push` e `notificationclick` ({titulo, texto, link}).
+  Falta: chaves VAPID, pedir permissão no app, guardar a inscrição (tabela no Supabase) e uma função
+  que envia (Edge Function do Supabase). No iPhone só funciona com o app instalado (iOS 16.4+).
+- Sons: `tocar()` sintetiza na hora (WebAudio, eco leve, vibração curtinha no Android):
+  `pop` (sacola), `tique` (abas/botões), `toc` (tirar), `swoosh` (troca na vitrine), `abre`/`fecha`
+  (folhas), `pronto` (pedido). O silencioso do iPhone corta tudo — é normal.
+
 ## Filminhos dos doces
 - Mapa `FILMES` no `index.html`, chaveado pelo **nome do doce sem acento** (o id vem do banco).
   Doce novo ganha filme pondo o arquivo na pasta e uma linha no mapa.
