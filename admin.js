@@ -29,7 +29,14 @@ function explica(err) {
   if (/row-level security|permission|not authorized|JWT/i.test(m))
     return "O banco recusou. Saia e entre de novo no painel.";
   if (/Failed to fetch|NetworkError/i.test(m)) return "Sem internet.";
-  if (/Invalid login credentials/i.test(m)) return "E-mail ou senha errados.";
+  if (/Invalid login credentials/i.test(m))
+    return "E-mail ou senha errados. Se ainda não tem senha, toque em “Criar minha senha”.";
+  if (/already registered|already been registered|User already/i.test(m))
+    return "Essa conta já existe. Toque em “Entrar” e use a senha que você criou.";
+  if (/Signups not allowed|signup is disabled/i.test(m))
+    return "O cadastro está fechado no Supabase. Me avise que eu abro.";
+  if (/Password should be at least/i.test(m))
+    return "A senha precisa ter pelo menos 6 letras ou números.";
   if (/Email not confirmed/i.test(m)) return "Confirme o e-mail no link que o Supabase mandou.";
   return m || "Deu erro.";
 }
@@ -43,15 +50,56 @@ async function verSeEstaLogado() {
   return dentro;
 }
 
+// duas telas na mesma cara: entrar (padrão) e criar a senha da primeira vez
+let modoCriar = false;
+
+function pintarModo() {
+  $("titulo-entrar").textContent = modoCriar ? "Criar minha senha" : "Painel do dono";
+  $("dica-entrar").textContent = modoCriar
+    ? "Escolha agora a senha que você vai usar pra entrar aqui. Mínimo 6 letras ou números."
+    : "Só você entra aqui. O que mudar aparece no site na hora.";
+  $("rotulo-senha").textContent = modoCriar ? "Senha que você quer usar" : "Sua senha";
+  $("senha").setAttribute("autocomplete", modoCriar ? "new-password" : "current-password");
+  $("btn-entrar").textContent = modoCriar ? "Criar minha senha e entrar" : "Entrar";
+  $("pergunta-modo").textContent = modoCriar ? "Já tem senha?" : "É a primeira vez aqui?";
+  $("trocar-modo").textContent = modoCriar ? "Entrar" : "Criar minha senha";
+  $("erro-entrar").textContent = "";
+}
+
+$("trocar-modo").addEventListener("click", () => { modoCriar = !modoCriar; pintarModo(); });
+
 $("form-entrar").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = $("btn-entrar");
-  btn.disabled = true; btn.textContent = "Entrando…"; $("erro-entrar").textContent = "";
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(), password: $("senha").value,
-  });
-  btn.disabled = false; btn.textContent = "Entrar";
-  if (error) { $("erro-entrar").textContent = explica(error); return; }
+  const email = $("email").value.trim();
+  const senha = $("senha").value;
+
+  if (modoCriar && senha.length < 6) {
+    $("erro-entrar").textContent = "A senha precisa ter pelo menos 6 letras ou números.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = modoCriar ? "Criando…" : "Entrando…";
+  $("erro-entrar").textContent = "";
+
+  let erro = null;
+  if (modoCriar) {
+    const r = await db.auth.signUp({ email, password: senha });
+    erro = r.error;
+    // conta criada mas sem sessão (ex.: confirmação de e-mail ligada): tenta entrar
+    if (!erro && !r.data?.session) {
+      const r2 = await db.auth.signInWithPassword({ email, password: senha });
+      erro = r2.error;
+    }
+  } else {
+    const r = await db.auth.signInWithPassword({ email, password: senha });
+    erro = r.error;
+  }
+
+  btn.disabled = false;
+  pintarModo();
+  if (erro) { $("erro-entrar").textContent = explica(erro); return; }
   $("senha").value = "";
   await ligarPainel();
 });
@@ -96,7 +144,7 @@ function desenharProdutos() {
       <img src="${p.foto ? seguro(p.foto) : VAZIA}" alt="">
       <div class="prod-txt">
         <b>${seguro(p.nome)}</b>
-        <small>${emReais(p.preco)}</small>
+        <small>${emReais(p.preco)} · ${p.categoria === "tradicionais" ? "Tradicionais" : "Trufas"}</small>
       </div>
       ${p.ativo ? "" : '<span class="etiqueta">escondida</span>'}
       <button class="mini" data-ver="${p.id}" title="${p.ativo ? "Esconder do site" : "Mostrar no site"}">${p.ativo ? "👁" : "🚫"}</button>
@@ -143,7 +191,7 @@ async function trocarLugar(id, direcao) {
 /* ============ FICHA DO PRODUTO ============ */
 function abrirFicha(p) {
   estado.editando = p ? { ...p } : {
-    nome: "", descricao: "", preco: "", foto: "", ativo: true,
+    nome: "", descricao: "", preco: "", foto: "", ativo: true, categoria: "grandes",
     ordem: Math.max(0, ...estado.produtos.map((x) => x.ordem || 0)) + 10,
   };
   estado.fotoNova = null;
@@ -153,6 +201,7 @@ function abrirFicha(p) {
   $("ficha-nome").value = estado.editando.nome;
   $("ficha-descricao").value = estado.editando.descricao;
   $("ficha-preco").value = p ? Number(p.preco).toFixed(2) : "";
+  $("ficha-categoria").value = estado.editando.categoria || "grandes";
   $("ficha-erro").textContent = "";
   $("ficha-apagar").hidden = !p;
   $("ficha-apagar").textContent = "Apagar";
@@ -202,6 +251,7 @@ $("ficha-salvar").addEventListener("click", async () => {
     await salvarProduto({
       ...estado.editando, nome, preco, foto,
       descricao: $("ficha-descricao").value.trim(),
+      categoria: $("ficha-categoria").value,
     });
     await carregar();
     fecharFicha();
@@ -236,7 +286,8 @@ $("ficha-apagar").addEventListener("click", async function () {
 // enquanto ele estiver digitando nos campos de texto, uma atualizacao vinda
 // do banco NAO pode apagar o que ele escreveu.
 let digitando = false;
-["loja-nome", "loja-frase", "loja-zap", "loja-aviso"].forEach((id) =>
+["loja-nome", "loja-frase", "loja-zap", "loja-insta", "loja-aviso",
+ "loja-minimo", "loja-frete-base", "loja-frete-km", "loja-frete-min"].forEach((id) =>
   $(id).addEventListener("input", () => { digitando = true; }));
 
 function desenharLoja() {
@@ -246,7 +297,12 @@ function desenharLoja() {
     $("loja-nome").value = l.nome || "";
     $("loja-frase").value = l.frase || "";
     $("loja-zap").value = l.whatsapp || "";
+    $("loja-insta").value = l.instagram || "";
     $("loja-aviso").value = l.aviso || "";
+    $("loja-minimo").value = l.pedido_minimo ?? "";
+    $("loja-frete-base").value = l.frete_base ?? "";
+    $("loja-frete-km").value = l.frete_por_km ?? "";
+    $("loja-frete-min").value = l.frete_minimo ?? "";
   }
 
   const h = Array.isArray(l.horarios) ? l.horarios : [];
@@ -306,10 +362,33 @@ $("salvar-loja").addEventListener("click", async () => {
   const btn = $("salvar-loja");
   btn.disabled = true; btn.textContent = "Salvando…";
   const campos = {
-    nome: $("loja-nome").value.trim() || "Dilshowdechocolate",
+    nome: $("loja-nome").value.trim() || "Dilshowdechocolates",
     frase: $("loja-frase").value.trim(),
     whatsapp: $("loja-zap").value.trim(),
+    instagram: $("loja-insta").value.trim().replace(/^@/, ""),
     aviso: $("loja-aviso").value.trim(),
+  };
+  try {
+    await salvarLoja(campos);
+    Object.assign(estado.loja, campos);
+    digitando = false;
+    recado("Salvo — já está no ar");
+  } catch (err) { recado(explica(err), true); }
+  btn.disabled = false; btn.textContent = "Salvar";
+});
+
+$("salvar-entrega").addEventListener("click", async () => {
+  const btn = $("salvar-entrega");
+  const num = (id, padrao) => {
+    const v = Number(String($(id).value).replace(",", "."));
+    return Number.isFinite(v) && v >= 0 ? v : padrao;
+  };
+  btn.disabled = true; btn.textContent = "Salvando…";
+  const campos = {
+    pedido_minimo: num("loja-minimo", 25),
+    frete_base:    num("loja-frete-base", 7.9),
+    frete_por_km:  num("loja-frete-km", 1.9),
+    frete_minimo:  num("loja-frete-min", 9.9),
   };
   try {
     await salvarLoja(campos);

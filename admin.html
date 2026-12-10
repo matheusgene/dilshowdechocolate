@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Painel · Dilshowdechocolate</title>
+<title>Painel · Dilshowdechocolates</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FDF8F3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
@@ -103,16 +103,24 @@
 <!-- ============ TELA DE ENTRAR ============ -->
 <section class="entrar" id="tela-entrar" hidden>
   <div class="bloco">
-    <h3>Painel do dono</h3>
-    <p class="dica">Só você entra aqui. O que mudar aparece no site na hora.</p>
+    <h3 id="titulo-entrar">Painel do dono</h3>
+    <p class="dica" id="dica-entrar">Só você entra aqui. O que mudar aparece no site na hora.</p>
     <form id="form-entrar">
       <label class="campo"><span>Seu e-mail</span>
-        <input type="email" id="email" autocomplete="username" required></label>
-      <label class="campo"><span>Sua senha</span>
-        <input type="password" id="senha" autocomplete="current-password" required></label>
+        <input type="email" id="email" autocomplete="username" required
+               value="matheusgene02@gmail.com"></label>
+      <label class="campo"><span id="rotulo-senha">Sua senha</span>
+        <input type="password" id="senha" autocomplete="current-password"
+               minlength="6" required></label>
       <button class="botao largo" type="submit" id="btn-entrar">Entrar</button>
       <p class="erro" id="erro-entrar"></p>
     </form>
+    <p class="dica" style="margin:14px 0 0; text-align:center">
+      <span id="pergunta-modo">É a primeira vez aqui?</span>
+      <button type="button" id="trocar-modo"
+        style="border:0;background:none;padding:0;color:var(--rosa);font-weight:700;
+               text-decoration:underline;cursor:pointer;font-size:13px">Criar minha senha</button>
+    </p>
   </div>
 </section>
 
@@ -120,8 +128,8 @@
 <div id="tela-painel" hidden>
   <header class="topo">
     <div class="envolve topo-linha">
-      <div class="marca">Painel<small>Dilshowdechocolate</small></div>
-      <a class="botao fantasma" href="index.html" target="_blank" style="padding:9px 15px;font-size:13.5px">Ver o site</a>
+      <div class="marca">Painel<small>Dilshowdechocolates</small></div>
+      <a class="botao fantasma" href="/" target="_blank" style="padding:9px 15px;font-size:13.5px">Ver o site</a>
       <button class="mini" id="sair" title="Sair">⏻</button>
     </div>
   </header>
@@ -170,9 +178,27 @@
           <input type="text" id="loja-frase" maxlength="120"></label>
         <label class="campo"><span>WhatsApp que recebe os pedidos (com DDD)</span>
           <input type="text" id="loja-zap" inputmode="tel" placeholder="71 99999-9999"></label>
+        <label class="campo"><span>Instagram (só o @, sem o arroba)</span>
+          <input type="text" id="loja-insta" placeholder="dilshowdechocolate"></label>
         <label class="campo"><span>Recado no topo do site (deixe vazio para não mostrar)</span>
           <textarea id="loja-aviso" maxlength="200" placeholder="Ex: Hoje só entrego até as 17h"></textarea></label>
         <button class="botao largo" id="salvar-loja">Salvar</button>
+      </div>
+
+      <div class="bloco">
+        <h3>Pedido e entrega</h3>
+        <p class="dica">O frete é uma conta: base + valor por quilômetro, nunca menos que o mínimo.</p>
+        <label class="campo"><span>Pedido mínimo (R$)</span>
+          <input type="number" id="loja-minimo" min="0" step="1" inputmode="decimal"></label>
+        <div class="linha">
+          <label class="campo" style="flex:1"><span>Frete base (R$)</span>
+            <input type="number" id="loja-frete-base" min="0" step="0.10" inputmode="decimal"></label>
+          <label class="campo" style="flex:1"><span>Por km (R$)</span>
+            <input type="number" id="loja-frete-km" min="0" step="0.10" inputmode="decimal"></label>
+          <label class="campo" style="flex:1"><span>Frete mínimo (R$)</span>
+            <input type="number" id="loja-frete-min" min="0" step="0.10" inputmode="decimal"></label>
+        </div>
+        <button class="botao largo" id="salvar-entrega">Salvar</button>
       </div>
     </section>
   </div>
@@ -202,8 +228,15 @@
     <label class="campo"><span>Descrição</span>
       <textarea id="ficha-descricao" maxlength="200"
         placeholder="Chocolate branco com recheio de maracujá."></textarea></label>
-    <label class="campo"><span>Preço (R$)</span>
-      <input type="number" id="ficha-preco" min="0" step="0.50" inputmode="decimal"></label>
+    <div class="linha">
+      <label class="campo" style="flex:1"><span>Preço (R$)</span>
+        <input type="number" id="ficha-preco" min="0" step="0.50" inputmode="decimal"></label>
+      <label class="campo" style="flex:1"><span>Aba do cardápio</span>
+        <select id="ficha-categoria">
+          <option value="grandes">Trufas</option>
+          <option value="tradicionais">Tradicionais</option>
+        </select></label>
+    </div>
 
     <div class="linha" style="margin-top:4px">
       <button class="botao" id="ficha-salvar" style="flex:1">Salvar</button>

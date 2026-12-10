@@ -42,6 +42,7 @@ export async function salvarProduto(p) {
   const linha = {
     nome: p.nome, descricao: p.descricao, preco: p.preco,
     foto: p.foto, ordem: p.ordem, ativo: p.ativo,
+    categoria: p.categoria || "grandes",
   };
   const q = p.id
     ? db.from("produtos").update(linha).eq("id", p.id).select().single()

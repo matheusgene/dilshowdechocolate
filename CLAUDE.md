@@ -1,0 +1,74 @@
+# Dilshow de Chocolates — site da loja de trufas
+
+Leia isto antes de mexer. O dono (Matheus) não é programador: fale em português simples,
+faça as coisas por ele e mostre o resultado.
+
+## Onde está no ar
+- **Site que ele divulga:** https://dilshowdechocolates.netlify.app  (cliente)
+- **Painel do dono:** https://dilshowdechocolates.netlify.app/admin  (o `_redirects` tira o .html)
+- Este repositório TAMBÉM é publicado pelo GitHub Pages
+  (https://matheusgene.github.io/dilshowdechocolate/), mas o link oficial é o do Netlify.
+- O site antigo (versão que veio antes desta) está guardado na branch `site-antigo`.
+
+### Como publicar uma mudança no Netlify
+Se o Netlify estiver ligado a este repositório, basta `git push` na `main`.
+Se não estiver: Netlify > projeto **dilshowdechocolates** > Deploys > arrastar a pasta
+(ou um .zip dela) **sem** a pasta `.git`. Conferir depois abrindo o site de verdade.
+
+## Os arquivos
+| arquivo | o que é |
+|---|---|
+| `index.html` | o site inteiro do cliente (HTML único de ~320 KB, fotos e logo em base64 lá dentro) |
+| `admin.html` / `admin.js` | o painel: entra com e-mail e senha, muda preço, foto, nome, horário |
+| `config.js` | URL do Supabase + chave **publishable** (pode ficar à vista: só lê) |
+| `banco.js` | conversa com o Supabase |
+| `estilo.css` | visual do painel |
+| `banco.sql` | o banco como foi criado no começo (as travas de segurança vieram depois, ver abaixo) |
+| `*.mp4` + `*-capa.webp` | os filminhos dos doces e o 1º quadro de cada um |
+| `og.jpg` | a imagem que aparece quando o link é mandado no WhatsApp (1200x630) |
+| `icone.png` | ícone da aba |
+| `tp-capa.webp` | sem uso hoje (o prestígio voltou a usar a foto) |
+
+## A loja
+- 8 doces: trufa R$4,00 · damasco R$3,50 · nozes R$6,00 · tradicional R$2,80 ·
+  brigadeiro e casadinho R$2,50 … combos de 1/50/100, pedido mínimo R$25.
+- Pedido sai pelo WhatsApp **(71) 98712-7443**; Instagram @dilshowdechocolate.
+- Entrega 14h–20h, cozinha no Engenho Velho de Brotas, tabela de 33 bairros de Salvador com km.
+- **Frete é ESTIMATIVA** (R$7,90 + R$1,90/km, mínimo R$9,90). `CONFIG.apiFrete = null`:
+  Uber Direct de verdade precisaria de backend. A tela avisa o cliente.
+
+## Banco (Supabase) — ⚠️ estava PAUSADO
+- Projeto ref `atoxtdcyzmltdznyjzeu`, tabelas `produtos` e `loja`, bucket `fotos`.
+- Desde out/2026 o endereço dá "DNS não existe": o plano grátis pausou por falta de uso.
+  O site continua funcionando com o **plano B** (o `const PRODUTOS` dentro do `index.html`:
+  aparece na hora e vale se o banco não responder — o site nunca abre vazio).
+  O **/admin não funciona** até ele clicar em **Restore** no dashboard do Supabase.
+- Tempo real: websocket do supabase-js + uma conferida a cada 20 s e ao voltar pra aba.
+  `baixarDoBanco` compara uma assinatura JSON e só redesenha se algo mudou.
+
+### Segurança (três trancas — não desfazer)
+1. Cadastro de usuário **fechado** no Supabase.
+2. Trigger `trg_so_o_dono_se_cadastra` (BEFORE INSERT em `auth.users`): só aceita o e-mail do dono.
+3. Policies de produtos, loja e storage.objects presas a `public.eh_o_dono()`
+   (`auth.jwt() ->> 'email'`).
+
+⚠️ **O 204 engana:** quando a RLS bloqueia UPDATE/DELETE, o Supabase responde 204 como se
+tivesse dado certo, mas não mexe em nada. Sempre conferir relendo os dados depois.
+Nunca digitar a senha dele nem criar conta por ele.
+
+## Filminhos dos doces
+- Mapa `FILMES` no `index.html`, chaveado pelo **nome do doce sem acento** (o id vem do banco).
+  Doce novo ganha filme pondo o arquivo na pasta e uma linha no mapa.
+- Regra dele: se o 1º quadro do vídeo é **só o doce**, o vídeo VIRA a foto (`capa` = 1º quadro).
+  Se o 1º quadro já tem a mão (prestígio), `capa: null` → fica a foto e o filme entra por cima.
+- O vai-e-volta está no próprio ARQUIVO (playbackRate negativo não funciona no Chrome):
+  `[0:v]crop=1080:1080:X:0,scale=480:480,fps=24,split[a][b];[b]reverse,trim=start_frame=1:end_frame=95,setpts=PTS-STARTPTS[br];[a][br]concat=n=2:v=1`
+  480x480, CRF 27, sem áudio. Cortes: chocolate x=400, prestígio x=390, brigadeiro x=410, casadinho x=360.
+- Ao sair do doce: `currentTime = 0` (senão o vídeo parado mostra o último quadro, não a foto).
+- Em 2g/3g/saveData o vídeo só baixa quando o mouse entra no card ou no 1º toque.
+
+## Armadilhas
+- Testar vídeo/transição em **aba escondida** não funciona (o Chrome congela): parece bug e não é.
+- Screenshot não desenha imagem com `loading="lazy"`: conferir com `img.naturalWidth`.
+- Netlify: projeto novo nasce **privado** (Visitor access > Public) e com o selo
+  "Powered by Netlify" tapando o botão Sacola (desligar o badge).
