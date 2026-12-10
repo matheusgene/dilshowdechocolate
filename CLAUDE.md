@@ -10,10 +10,11 @@ faça as coisas por ele e mostre o resultado.
   (https://matheusgene.github.io/dilshowdechocolate/), mas o link oficial é o do Netlify.
 - O site antigo (versão que veio antes desta) está guardado na branch `site-antigo`.
 
-### Como publicar uma mudança no Netlify
-Se o Netlify estiver ligado a este repositório, basta `git push` na `main`.
-Se não estiver: Netlify > projeto **dilshowdechocolates** > Deploys > arrastar a pasta
-(ou um .zip dela) **sem** a pasta `.git`. Conferir depois abrindo o site de verdade.
+### Como publicar uma mudança
+O Netlify está LIGADO a este repositório (desde 10/12/2026): é só fazer `git push` na `main`
+e o site no ar se atualiza sozinho em ~1 minuto. Não precisa build (site estático, raiz do repo).
+Depois do push, conferir abrindo https://dilshowdechocolates.netlify.app (Ctrl+F5).
+`CLAUDE.md`, `README.md` e `banco.sql` ficam escondidos do público pelo `_redirects`.
 
 ## Os arquivos
 | arquivo | o que é |
