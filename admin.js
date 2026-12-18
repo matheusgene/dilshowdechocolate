@@ -104,6 +104,63 @@ $("form-entrar").addEventListener("submit", async (e) => {
   await ligarPainel();
 });
 
+/* ============ ESQUECI A SENHA ============ */
+// manda um link pro e-mail; o link volta pra cá e abre a tela "Escolha a nova senha"
+$("esqueci").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const erro = $("erro-entrar");
+  if (!email) { erro.textContent = "Escreva seu e-mail primeiro."; return; }
+  const btn = $("esqueci");
+  btn.disabled = true;
+  btn.textContent = "Mandando…";
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: location.origin + "/admin",
+  });
+  btn.disabled = false;
+  btn.textContent = "Esqueci minha senha";
+  if (error) {
+    erro.textContent = /rate limit|seconds/i.test(error.message)
+      ? "Já mandamos há pouco. Espere uns minutos e olhe o e-mail (e o spam)."
+      : explica(error);
+    return;
+  }
+  erro.style.color = "var(--verde, #2e7d32)";
+  erro.textContent = "Pronto! Abra seu e-mail (olhe o spam também) e toque no link pra criar a senha nova.";
+  setTimeout(() => { erro.style.color = ""; }, 15000);
+});
+
+function mostrarNovaSenha() {
+  $("tela-entrar").hidden = true;
+  $("tela-painel").hidden = true;
+  $("tela-nova-senha").hidden = false;
+  setTimeout(() => $("nova-senha").focus(), 100);
+}
+
+$("form-nova-senha").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const s1 = $("nova-senha").value, s2 = $("nova-senha-2").value;
+  const erro = $("erro-nova-senha");
+  if (s1.length < 6) { erro.textContent = "A senha precisa ter pelo menos 6 letras ou números."; return; }
+  if (s1 !== s2) { erro.textContent = "As duas senhas não estão iguais."; return; }
+  const btn = $("btn-nova-senha");
+  btn.disabled = true; btn.textContent = "Salvando…"; erro.textContent = "";
+  const { error } = await db.auth.updateUser({ password: s1 });
+  btn.disabled = false; btn.textContent = "Salvar nova senha";
+  if (error) {
+    erro.textContent = /different from the old|same/i.test(error.message)
+      ? "Essa é a senha antiga. Escolha uma diferente."
+      : /session|JWT|expired/i.test(error.message)
+        ? "O link venceu. Volte e toque em “Esqueci minha senha” de novo."
+        : explica(error);
+    return;
+  }
+  $("nova-senha").value = $("nova-senha-2").value = "";
+  history.replaceState(null, "", location.pathname);
+  $("tela-nova-senha").hidden = true;
+  recado("Senha nova salva! ✅");
+  await ligarPainel();
+});
+
 $("sair").addEventListener("click", async () => {
   await db.auth.signOut();
   location.reload();
@@ -424,5 +481,10 @@ async function ligarPainel() {
     return;
   }
   const dentro = await verSeEstaLogado();
+  if (window.VEIO_TROCAR_SENHA && dentro) { mostrarNovaSenha(); return; }
+  if (window.ERRO_DO_LINK) {
+    $("erro-entrar").textContent = "Esse link de senha venceu ou já foi usado. Toque em “Esqueci minha senha” de novo.";
+    history.replaceState(null, "", location.pathname);
+  }
   if (dentro) await ligarPainel();
 })();

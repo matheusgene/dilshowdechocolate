@@ -121,6 +121,27 @@
         style="border:0;background:none;padding:0;color:var(--rosa);font-weight:700;
                text-decoration:underline;cursor:pointer;font-size:13px">Criar minha senha</button>
     </p>
+    <p class="dica" style="margin:8px 0 0; text-align:center">
+      <button type="button" id="esqueci"
+        style="border:0;background:none;padding:0;color:var(--cacau-40);font-weight:600;
+               text-decoration:underline;cursor:pointer;font-size:13px">Esqueci minha senha</button>
+    </p>
+  </div>
+</section>
+
+<!-- ============ NOVA SENHA (chega aqui pelo link do e-mail) ============ -->
+<section class="entrar" id="tela-nova-senha" hidden>
+  <div class="bloco">
+    <h3>Escolha a nova senha</h3>
+    <p class="dica">Mínimo 6 letras ou números. Depois é só entrar com ela.</p>
+    <form id="form-nova-senha">
+      <label class="campo"><span>Nova senha</span>
+        <input type="password" id="nova-senha" autocomplete="new-password" minlength="6" required></label>
+      <label class="campo"><span>Repita a nova senha</span>
+        <input type="password" id="nova-senha-2" autocomplete="new-password" minlength="6" required></label>
+      <button class="botao largo" type="submit" id="btn-nova-senha">Salvar nova senha</button>
+      <p class="erro" id="erro-nova-senha"></p>
+    </form>
   </div>
 </section>
 
@@ -248,6 +269,11 @@
 
 <div class="recado" id="recado"></div>
 
+<script>
+  /* Veio pelo link "trocar senha" do e-mail? Guardamos ANTES do Supabase limpar o endereço. */
+  window.VEIO_TROCAR_SENHA = /type=recovery/.test(location.hash);
+  window.ERRO_DO_LINK = (location.hash.match(/error_description=([^&]+)/) || [])[1] || "";
+</script>
 <script src="config.js"></script>
 <script type="module" src="admin.js"></script>
 </body>
